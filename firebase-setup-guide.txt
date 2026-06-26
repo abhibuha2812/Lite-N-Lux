@@ -1,0 +1,68 @@
+========================================================================
+             LITE N LUX - FIREBASE DATABASE & STORAGE RULES
+========================================================================
+
+તમારી વેબસાઇટમાં ઈમેજ ફાઇલ અને PDF કેટેલોગ બરાબર અપલોડ થાય તે માટે ફાયરબેઝમાં 
+નીચે આપેલા નિયમો સેટ કરવા ફરજિયાત છે.
+
+------------------------------------------------------------------------
+ભાગ ૧: FIRESTORE DATABASE RULES (ફાયરસ્ટોર ડેટાબેઝ નિયમો)
+------------------------------------------------------------------------
+કેવી રીતે સેટ કરવા?
+૧. Firebase Console ઓપન કરો.
+૨. ડાબા મેનુમાંથી "Firestore Database" સેક્શન પસંદ કરો.
+૩. ઉપર આપેલા "Rules" ટેબ પર ક્લિક કરો.
+૪. ત્યાં હાલના નિયમો હટાવીને નીચે આપેલા નિયમો પેસ્ટ કરો અને "Publish" બટન દબાવો.
+
+RULES CODE:
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // settings અને products કલેક્શન માટેના નિયમો
+    match /settings/{document} {
+      allow read: if true; // કોઈ પણ જોઈ શકે
+      allow write: if request.auth != null && request.auth.token.email == "abhibuha2812@gmail.com"; // ફક્ત એડમિન બદલી શકે
+    }
+    
+    match /products/{document} {
+      allow read: if true; // કોઈ પણ જોઈ શકે
+      allow write: if request.auth != null && request.auth.token.email == "abhibuha2812@gmail.com"; // ફક્ત એડમિન બદલી શકે
+    }
+
+    // quotations કલેક્શન માટેના નિયમો
+    match /quotations/{document} {
+      allow create: if request.auth != null; // લોગિન યુઝર ઇન્ક્વાયરી મોકલી શકે
+      allow read, write: if request.auth != null && (request.auth.token.email == "abhibuha2812@gmail.com" || resource.data.uid == request.auth.uid);
+    }
+  }
+}
+
+
+------------------------------------------------------------------------
+ભાગ ૨: FIREBASE STORAGE RULES (ફાયરબેઝ સ્ટોરેજ નિયમો)
+------------------------------------------------------------------------
+કેવી રીતે સેટ કરવા?
+૧. Firebase Console માંથી ડાબા મેનુમાં રહેલા "Storage" સેક્શનમાં જાઓ.
+૨. ઉપર આપેલા "Rules" ટેબ પર ક્લિક કરો.
+૩. જૂના નિયમો હટાવી નીચે આપેલા નિયમો પેસ્ટ કરો અને "Publish" ક્લિક કરો.
+
+RULES CODE:
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // Products ફોટો માટેના નિયમો
+    match /products/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.token.email == "abhibuha2812@gmail.com";
+    }
+
+    // PDF કેટેલોગ માટેના સિક્યોર નિયમો
+    match /catalog/{allPaths=**} {
+      allow read: if true; // કોઈ પણ કસ્ટમર ડાઉનલોડ કરી શકે
+      allow write: if request.auth != null && request.auth.token.email == "abhibuha2812@gmail.com"; // ફક્ત એડમિન અપલોડ કરી શકે
+    }
+    
+  }
+}

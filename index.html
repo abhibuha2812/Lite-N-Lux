@@ -1,0 +1,2552 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lite N Lux | Premium Luxury Lighting & Smart Home Automation</title>
+    <!-- Google Fonts: Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Firebase Compat SDKs (Storage Included) -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
+
+    <style>
+        /* CSS Variables & Theme Configuration */
+        :root {
+            --primary-gold: #D9B45B;
+            --secondary-teal: #0B5563;
+            --dark-teal: #06343D;
+            --light-gold: #F5E6C4;
+            --bg-white: #FFFFFF;
+            --light-gray: #F8FAFA;
+            --text-dark: #1E293B;
+            --text-muted: #64748B;
+            --gold-gradient: linear-gradient(135deg, #D9B45B 0%, #F5D782 50%, #B8923A 100%);
+            --teal-gradient: linear-gradient(135deg, #0B5563 0%, #06343D 100%);
+            --shadow-premium: 0 15px 35px rgba(11, 85, 99, 0.07);
+            --shadow-soft: 0 5px 15px rgba(0, 0, 0, 0.03);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --border-radius: 16px;
+        }
+
+        /* Global Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-white);
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        /* Reusable Utility Classes */
+        .section-padding {
+            padding: 100px 8% 80px 8%;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-title {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--secondary-teal);
+            margin-bottom: 15px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: var(--gold-gradient);
+            border-radius: 2px;
+        }
+
+        .section-subtitle {
+            font-size: 16px;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Scroll Animation Utility */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Sticky Navigation Bar & Buttons Styling */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 8%;
+            z-index: 1000;
+            box-shadow: var(--shadow-soft);
+            transition: var(--transition);
+            border-bottom: 1px solid rgba(11, 85, 99, 0.05);
+        }
+
+        header.scrolled {
+            padding: 12px 8%;
+            background-color: rgba(255, 255, 255, 0.98);
+            box-shadow: var(--shadow-premium);
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: var(--secondary-teal);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            /* Prevent Logo from breaking into two lines */
+        }
+
+        .logo span {
+            color: var(--primary-gold);
+            background: var(--gold-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo img {
+            max-height: 50px;
+            object-fit: contain;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 15px;
+            align-items: center;
+        }
+
+        /* Proper Premium Pill Buttons in Navbar */
+        nav ul li a,
+        .btn-auth-nav {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--secondary-teal);
+            padding: 10px 22px;
+            border-radius: 30px;
+            border: 1px solid rgba(11, 85, 99, 0.1);
+            background-color: transparent;
+            transition: var(--transition);
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        nav ul li a:hover,
+        nav ul li a.active-link {
+            border-color: var(--primary-gold);
+            background-color: rgba(217, 180, 91, 0.08);
+            color: var(--primary-gold);
+            transform: translateY(-1px);
+        }
+
+        /* Auth Nav specific style */
+        .btn-auth-nav {
+            background: var(--teal-gradient);
+            color: #ffffff;
+            border: none;
+        }
+
+        .btn-auth-nav:hover {
+            opacity: 0.95;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-soft);
+        }
+
+        /* Nav Buttons */
+        .btn-whatsapp-nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--gold-gradient) !important;
+            color: #121212 !important;
+            border: none !important;
+            padding: 10px 22px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 4px 15px rgba(217, 180, 91, 0.3);
+            transition: var(--transition);
+        }
+
+        .btn-whatsapp-nav:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(217, 180, 91, 0.5);
+        }
+
+        .hamburger {
+            display: none;
+            cursor: pointer;
+            font-size: 24px;
+            color: var(--secondary-teal);
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            min-height: 650px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: linear-gradient(rgba(11, 85, 99, 0.8), rgba(6, 52, 61, 0.9)),
+                url('https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1920&q=80') no-repeat center center/cover;
+            color: var(--bg-white);
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .hero-content {
+            max-width: 900px;
+            z-index: 2;
+        }
+
+        .hero h1 {
+            font-size: 54px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            letter-spacing: -0.5px;
+        }
+
+        .hero h1 span {
+            background: var(--gold-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 18px;
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 40px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .btn-hero-solid {
+            background: var(--gold-gradient);
+            color: #121212;
+            padding: 15px 35px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 15px;
+            box-shadow: 0 4px 15px rgba(217, 180, 91, 0.4);
+            transition: var(--transition);
+        }
+
+        .btn-hero-solid:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(217, 180, 91, 0.6);
+        }
+
+        .btn-hero-outline {
+            border: 2px solid var(--primary-gold);
+            color: #ffffff;
+            padding: 13px 35px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 15px;
+            transition: var(--transition);
+        }
+
+        .btn-hero-outline:hover {
+            background-color: rgba(217, 180, 91, 0.1);
+            transform: translateY(-3px);
+        }
+
+        /* Statistics Section */
+        .stats {
+            background-color: var(--bg-white);
+            padding: 50px 8%;
+            margin-top: -50px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            background-color: var(--bg-white);
+            padding: 40px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-premium);
+            border: 1px solid rgba(217, 180, 91, 0.15);
+            text-align: center;
+        }
+
+        .stat-item h3 {
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--secondary-teal);
+            margin-bottom: 5px;
+        }
+
+        .stat-item p {
+            color: var(--text-muted);
+            font-size: 15px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* About Section */
+        .about {
+            background-color: var(--light-gray);
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .about-image {
+            position: relative;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-premium);
+        }
+
+        .about-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .about-image::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 10px solid var(--primary-gold);
+            border-radius: var(--border-radius);
+            pointer-events: none;
+            transform: translate(-15px, 15px);
+            z-index: -1;
+        }
+
+        .about-info h2 {
+            font-size: 32px;
+            color: var(--secondary-teal);
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .about-info p {
+            font-size: 16px;
+            color: var(--text-muted);
+            line-height: 1.8;
+            margin-bottom: 25px;
+        }
+
+        .about-features {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .about-feature-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            color: var(--secondary-teal);
+        }
+
+        .about-feature-item i {
+            color: var(--primary-gold);
+            font-size: 18px;
+        }
+
+        /* Products Section */
+        .products {
+            background-color: var(--bg-white);
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 30px;
+        }
+
+        .product-card {
+            background-color: var(--bg-white);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            border: 1px solid rgba(11, 85, 99, 0.06);
+            box-shadow: var(--shadow-soft);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-premium);
+            border-color: rgba(217, 180, 91, 0.3);
+        }
+
+        .product-img-wrapper {
+            height: 250px;
+            overflow: hidden;
+            background-color: #f1f5f9;
+        }
+
+        .product-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .product-card:hover .product-img-wrapper img {
+            transform: scale(1.08);
+        }
+
+        .product-details {
+            padding: 25px;
+        }
+
+        .product-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--secondary-teal);
+            margin-bottom: 10px;
+        }
+
+        .product-desc {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            height: 40px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .btn-buy {
+            display: block;
+            text-align: center;
+            padding: 12px;
+            background-color: var(--secondary-teal);
+            color: var(--bg-white);
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            border: none;
+            width: 100%;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-buy:hover {
+            background-color: var(--primary-gold);
+            color: #121212;
+        }
+
+        /* Why Choose Us Section */
+        .why-us {
+            background-color: var(--light-gray);
+        }
+
+        .why-us-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        .why-card {
+            background-color: var(--bg-white);
+            padding: 40px 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-soft);
+            text-align: center;
+            transition: var(--transition);
+            border: 1px solid rgba(11, 85, 99, 0.05);
+        }
+
+        .why-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-premium);
+            border-color: rgba(217, 180, 91, 0.2);
+        }
+
+        .why-icon {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 25px auto;
+            border-radius: 50%;
+            background: rgba(11, 85, 99, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            color: var(--secondary-teal);
+            transition: var(--transition);
+        }
+
+        .why-card:hover .why-icon {
+            background: var(--gold-gradient);
+            color: #121212;
+        }
+
+        .why-card h3 {
+            font-size: 18px;
+            color: var(--secondary-teal);
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .why-card p {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* Gallery Section */
+        .gallery {
+            background-color: var(--bg-white);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-auto-rows: 220px;
+            gap: 20px;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .gallery-item::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(11, 85, 99, 0.4);
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .gallery-item:hover::after {
+            opacity: 1;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.05);
+        }
+
+        .g-col-2 {
+            grid-column: span 2;
+        }
+
+        .g-row-2 {
+            grid-row: span 2;
+        }
+
+        /* Brands Section */
+        .brands {
+            background-color: var(--light-gray);
+            padding: 80px 8%;
+        }
+
+        .brands-slider {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 40px;
+        }
+
+        .brand-logo-card {
+            background-color: var(--bg-white);
+            padding: 20px 30px;
+            border-radius: 8px;
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 150px;
+            height: 80px;
+            font-weight: 700;
+            font-size: 18px;
+            color: var(--secondary-teal);
+            border: 1px solid rgba(11, 85, 99, 0.05);
+            transition: var(--transition);
+        }
+
+        .brand-logo-card:hover {
+            border-color: var(--primary-gold);
+            transform: scale(1.05);
+        }
+
+        /* Testimonials Section */
+        .testimonials {
+            background-color: var(--bg-white);
+        }
+
+        .testi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        .testi-card {
+            background-color: var(--bg-white);
+            padding: 40px 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-soft);
+            border: 1px solid rgba(11, 85, 99, 0.05);
+            position: relative;
+        }
+
+        .testi-stars {
+            color: var(--primary-gold);
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .testi-card p {
+            font-size: 14px;
+            color: var(--text-dark);
+            line-height: 1.7;
+            font-style: italic;
+            margin-bottom: 25px;
+        }
+
+        .testi-user {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .testi-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: var(--light-gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: var(--secondary-teal);
+        }
+
+        .testi-details h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--secondary-teal);
+        }
+
+        .testi-details span {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Contact Section */
+        .contact {
+            background-color: var(--light-gray);
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 50px;
+        }
+
+        .contact-info-panel {
+            background: var(--teal-gradient);
+            color: #ffffff;
+            padding: 50px 40px;
+            border-radius: var(--border-radius);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .contact-info-panel h3 {
+            font-size: 28px;
+            margin-bottom: 25px;
+            color: var(--primary-gold);
+        }
+
+        .contact-details-list {
+            list-style: none;
+            margin-bottom: 30px;
+        }
+
+        .contact-details-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 25px;
+            font-size: 15px;
+        }
+
+        .contact-details-list li i {
+            color: var(--primary-gold);
+            font-size: 18px;
+            margin-top: 3px;
+        }
+
+        .contact-details-list a {
+            color: #ffffff;
+            transition: var(--transition);
+        }
+
+        .contact-details-list a:hover {
+            color: var(--primary-gold);
+        }
+
+        .hours-box h4 {
+            color: var(--primary-gold);
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .hours-box p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* Simple Contact Form */
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-white);
+            padding: 40px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-premium);
+        }
+
+        .contact-form input,
+        .contact-form textarea {
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid var(--light-gold);
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .contact-form button {
+            padding: 12px;
+            background-color: var(--secondary-teal);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .contact-form button:hover {
+            background-color: var(--primary-gold);
+            color: #121212;
+        }
+
+        /* Administrative Portal Section (CMS Tab Controls) */
+        .admin-portal {
+            background-color: var(--bg-white);
+            border-top: 5px solid var(--primary-gold);
+        }
+
+        .admin-dashboard-wrapper {
+            background-color: var(--light-gray);
+            border-radius: var(--border-radius);
+            padding: 40px;
+            box-shadow: var(--shadow-premium);
+            border: 1px solid rgba(217, 180, 91, 0.2);
+        }
+
+        /* Admin Inner Tabs */
+        .admin-tab-nav {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(11, 85, 99, 0.1);
+            padding-bottom: 15px;
+        }
+
+        .admin-sub-tab-btn {
+            background: none;
+            border: 1px solid rgba(11, 85, 99, 0.2);
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 30px;
+            color: var(--secondary-teal);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .admin-sub-tab-btn.active {
+            background-color: var(--secondary-teal);
+            color: white;
+            border-color: var(--secondary-teal);
+        }
+
+        .admin-tab-content {
+            display: none;
+        }
+
+        .admin-tab-content.active {
+            display: block;
+        }
+
+        .admin-grid-top {
+            display: grid;
+            grid-template-columns: 2fr 1.2fr;
+            gap: 40px;
+        }
+
+        /* Administrative Database Lead Table */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            background: #ffffff;
+            border-radius: 8px;
+            border: 1px solid rgba(11, 85, 99, 0.1);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .admin-leads-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .admin-leads-table th,
+        .admin-leads-table td {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(11, 85, 99, 0.05);
+        }
+
+        .admin-leads-table th {
+            background-color: var(--secondary-teal);
+            color: #ffffff;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            display: inline-block;
+        }
+
+        .status-pending {
+            background-color: #FEF3C7;
+            color: #D97706;
+        }
+
+        .status-progress {
+            background-color: #DBEAFE;
+            color: #2563EB;
+        }
+
+        .status-completed {
+            background-color: #D1FAE5;
+            color: #059669;
+        }
+
+        .admin-action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 10px;
+            transition: var(--transition);
+        }
+
+        .admin-action-btn.delete {
+            color: #EF4444;
+        }
+
+        .admin-action-btn.delete:hover {
+            color: #B91C1C;
+        }
+
+        .admin-action-btn.status {
+            color: var(--secondary-teal);
+        }
+
+        .admin-action-btn.status:hover {
+            color: var(--primary-gold);
+        }
+
+        /* Forms Layout */
+        .admin-panel-form {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            border: 1px solid rgba(11, 85, 99, 0.1);
+            box-shadow: var(--shadow-soft);
+            margin-bottom: 30px;
+        }
+
+        .admin-panel-form h4 {
+            color: var(--secondary-teal);
+            margin-bottom: 20px;
+            font-weight: 600;
+            border-bottom: 2px solid var(--light-gold);
+            padding-bottom: 10px;
+        }
+
+        .admin-panel-form input,
+        .admin-panel-form textarea,
+        .admin-panel-form select {
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(11, 85, 99, 0.15);
+            border-radius: 6px;
+            font-size: 13px;
+            outline: none;
+            background-color: var(--light-gray);
+        }
+
+        .admin-panel-form input:focus,
+        .admin-panel-form textarea:focus,
+        .admin-panel-form select:focus {
+            border-color: var(--primary-gold);
+            background-color: #ffffff;
+        }
+
+        .admin-panel-form button {
+            width: 100%;
+            padding: 12px;
+            background: var(--teal-gradient);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .admin-panel-form button:hover {
+            opacity: 0.95;
+            box-shadow: var(--shadow-soft);
+        }
+
+        /* Luxury Auth Modal Overlay & Container */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(11, 85, 99, 0.4);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .auth-modal {
+            background-color: #ffffff;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-premium);
+            width: 100%;
+            max-width: 450px;
+            padding: 40px;
+            border: 1px solid rgba(217, 180, 91, 0.3);
+            position: relative;
+            transform: translateY(20px);
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active .auth-modal {
+            transform: translateY(0);
+        }
+
+        .modal-close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--secondary-teal);
+            cursor: pointer;
+        }
+
+        .auth-tabs {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--light-gray);
+        }
+
+        .auth-tab-btn {
+            background: none;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .auth-tab-btn.active {
+            color: var(--secondary-teal);
+        }
+
+        .auth-tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 2.5px;
+            background: var(--gold-gradient);
+        }
+
+        .auth-form-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .auth-form-group label {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--secondary-teal);
+            margin-bottom: 8px;
+        }
+
+        .auth-form-group input {
+            padding: 12px;
+            border: 1px solid rgba(11, 85, 99, 0.15);
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .auth-form-group input:focus {
+            border-color: var(--primary-gold);
+            box-shadow: 0 0 5px rgba(217, 180, 91, 0.2);
+        }
+
+        .btn-auth-submit {
+            width: 100%;
+            padding: 12px;
+            background: var(--teal-gradient);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 10px;
+        }
+
+        .btn-auth-submit:hover {
+            opacity: 0.95;
+            box-shadow: var(--shadow-premium);
+        }
+
+        /* Footer Section */
+        footer {
+            background-color: var(--secondary-teal);
+            color: #ffffff;
+            padding: 80px 8% 30px 8%;
+            border-top: 5px solid var(--primary-gold);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr;
+            gap: 50px;
+            margin-bottom: 60px;
+        }
+
+        .footer-about h3 {
+            font-size: 24px;
+            color: var(--primary-gold);
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .footer-about p {
+            font-size: 14px;
+            opacity: 0.8;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .footer-socials {
+            display: flex;
+            gap: 15px;
+        }
+
+        .footer-socials a {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            transition: var(--transition);
+        }
+
+        .footer-socials a:hover {
+            background-color: var(--primary-gold);
+            color: #121212;
+            transform: translateY(-3px);
+        }
+
+        .footer-links h4 {
+            font-size: 18px;
+            color: var(--primary-gold);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .footer-links ul {
+            list-style: none;
+        }
+
+        .footer-links ul li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links ul li a {
+            font-size: 14px;
+            opacity: 0.8;
+            transition: var(--transition);
+        }
+
+        .footer-links ul li a:hover {
+            opacity: 1;
+            color: var(--primary-gold);
+            padding-left: 5px;
+        }
+
+        .copyright-bar {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 13px;
+            opacity: 0.7;
+        }
+
+        /* Floating Buttons */
+        .floating-whatsapp {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: #25D366;
+            color: #ffffff;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+            z-index: 999;
+            transition: var(--transition);
+        }
+
+        .floating-whatsapp:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .scroll-top {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            background-color: var(--secondary-teal);
+            color: #ffffff;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: var(--shadow-premium);
+            z-index: 999;
+            cursor: pointer;
+            transition: var(--transition);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .scroll-top.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Responsive Design Rules */
+        @media (max-width: 992px) {
+            .section-padding {
+                padding: 80px 5% 60px 5%;
+            }
+
+            .about-grid,
+            .contact-grid,
+            .admin-grid-top {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .why-us-grid,
+            .testi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header Section -->
+    <header id="header">
+        <div class="logo">
+            <!-- Dynamic Logo Image or Text fallback -->
+            <img id="site-logo-img" src="" alt="Lite N Lux" style="display: none;">
+            <span id="site-logo-text">Lite N <span>Lux</span></span>
+        </div>
+        <nav>
+            <ul id="nav-menu">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#products">Products</a></li>
+                <li><a href="#gallery">Gallery</a></li>
+                <li><a href="#brands">Brands</a></li>
+                <li><a href="#contact">Contact</a></li>
+                <li id="admin-nav-item" style="display: none;"><a href="#admin"
+                        style="color: var(--primary-gold); font-weight: 700;"><i class="fas fa-lock"></i> Admin
+                        Portal</a></li>
+                <li>
+                    <button class="btn-auth-nav" id="auth-nav-btn">Login / Register</button>
+                </li>
+                <li>
+                    <a href="https://wa.me/919999999999" id="nav-whatsapp-link" target="_blank"
+                        class="btn-whatsapp-nav">
+                        <i class="fab fa-whatsapp"></i> WhatsApp
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        <div class="hamburger" id="hamburger-btn">
+            <i class="fas fa-bars"></i>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <!-- Dynamic Headline CMS -->
+            <h1 id="cms-hero-title">Innovative Lighting To<br><span>Light Up Your World</span></h1>
+            <!-- Dynamic Subtitle CMS -->
+            <p id="cms-hero-subtitle">Luxury Lighting • Smart Switches • Home Automation • Modern Interior Solutions</p>
+            <div class="hero-buttons">
+                <a href="#products" class="btn-hero-solid">Explore Collection</a>
+                <a href="#contact" class="btn-hero-outline">Get Quote</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistics Section -->
+    <section class="stats container">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <h3>500+</h3>
+                <p>Premium Products</p>
+            </div>
+            <div class="stat-item">
+                <h3>1000+</h3>
+                <p>Happy Customers</p>
+            </div>
+            <div class="stat-item">
+                <h3>5 ★</h3>
+                <p>Service Rating</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about section-padding" id="about">
+        <div class="container">
+            <div class="about-grid">
+                <div class="about-image reveal">
+                    <img src="https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=800&q=80"
+                        alt="About Lite N Lux">
+                </div>
+                <div class="about-info reveal">
+                    <h2 id="cms-about-title">About Lite N Lux</h2>
+                    <!-- Dynamic About Text CMS -->
+                    <p id="cms-about-text">Lite N Lux is a premium lighting showroom offering luxury lighting, smart
+                        switches, home automation systems, decorative lights, modular switches, and modern interior
+                        solutions. We provide high-quality architectural products designed to transform contemporary
+                        living spaces.</p>
+                    <div class="about-features">
+                        <div class="about-feature-item"><i class="fas fa-check-circle"></i> Luxury Designs</div>
+                        <div class="about-feature-item"><i class="fas fa-check-circle"></i> Brand Assurances</div>
+                        <div class="about-feature-item"><i class="fas fa-check-circle"></i> Technical Expertise</div>
+                        <div class="about-feature-item"><i class="fas fa-check-circle"></i> Complete Installation</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section (Now Fully Dynamic CMS) -->
+    <section class="products section-padding" id="products">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Luxury Collections</h2>
+                <p class="section-subtitle">Exquisite lights, smart switches, and automation systems tailored for
+                    premium residential and commercial spaces.</p>
+
+                <!-- Dynamic Customer PDF Catalog Download Button -->
+                <div style="margin-top: 25px;" id="cms-catalog-container">
+                    <a href="#" id="customer-catalog-btn" class="btn-hero-solid" target="_blank"
+                        style="display: none; background: var(--teal-gradient); color: #ffffff; border: 1px solid var(--secondary-teal); font-size: 14px; padding: 12px 28px; border-radius: 30px;"><i
+                            class="fas fa-file-pdf"></i> Download PDF Catalog</a>
+                </div>
+            </div>
+            <div class="product-grid" id="products-dynamic-container">
+                <!-- Products dynamically loaded from Firestore products collection -->
+                <p style="text-align: center; grid-column: 1/-1; color: var(--text-muted);">Loading active showcase
+                    items...</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Us Section -->
+    <section class="why-us section-padding">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Why Choose Us</h2>
+                <p class="section-subtitle">Dedicated to ensuring that premium design standards align smoothly with
+                    outstanding service.</p>
+            </div>
+            <div class="why-us-grid">
+
+                <div class="why-card reveal">
+                    <div class="why-icon"><i class="fas fa-crown"></i></div>
+                    <h3>Premium Quality</h3>
+                    <p>Every lighting fixture and panel is selected after meticulous quality inspection for durable
+                        build and luxury finish.</p>
+                </div>
+
+                <div class="why-card reveal">
+                    <div class="why-icon"><i class="fas fa-handshake"></i></div>
+                    <h3>Trusted Brands</h3>
+                    <p>We source architectural components from India's and Europe's most renowned luxury electronics
+                        providers.</p>
+                </div>
+
+                <div class="why-card reveal">
+                    <div class="why-icon"><i class="fas fa-tags"></i></div>
+                    <h3>Affordable Luxury</h3>
+                    <p>Premium aesthetics made accessible through direct manufacturer links, ensuring fair custom
+                        quotes.</p>
+                </div>
+
+                <div class="why-card reveal">
+                    <div class="why-icon"><i class="fas fa-tools"></i></div>
+                    <h3>Professional Setup</h3>
+                    <p>Comprehensive layout support and professional system installation by factory-trained expert
+                        technicians.</p>
+                </div>
+
+                <div class="why-card reveal">
+                    <div class="why-icon"><i class="fas fa-home"></i></div>
+                    <h3>Smart Automation</h3>
+                    <p>Transform your space with intelligent smart switches integrated perfectly with major voice
+                        assistants.</p>
+                </div>
+
+                <div class="why-card reveal">
+                    <div class="why-icon"><i class="fas fa-headset"></i></div>
+                    <h3>Fast Support</h3>
+                    <p>Prompt post-sales resolution and consultation for system programming and light modifications.</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section class="gallery section-padding" id="gallery">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Showroom Gallery</h2>
+                <p class="section-subtitle">A visual tour of our beautifully planned display spaces showing dynamic
+                    installations.</p>
+            </div>
+
+            <div class="gallery-grid">
+                <div class="gallery-item g-col-2 g-row-2 reveal">
+                    <img src="https://images.unsplash.com/photo-1617806118233-18e1db207f62?auto=format&fit=crop&w=800&q=80"
+                        alt="Luxury Interior Light">
+                </div>
+                <div class="gallery-item reveal">
+                    <img src="https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=500&q=80"
+                        alt="Decorative Sconce">
+                </div>
+                <div class="gallery-item g-row-2 reveal">
+                    <img src="https://images.unsplash.com/photo-1565814636199-ae8133055c1c?auto=format&fit=crop&w=500&q=100"
+                        alt="Chandelier Display">
+                </div>
+                <div class="gallery-item reveal">
+                    <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=500&q=80"
+                        alt="Luxury Living Lighting">
+                </div>
+                <div class="gallery-item g-col-2 reveal">
+                    <img src="https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80"
+                        alt="Contemporary Fixtures">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Brands Section -->
+    <section class="brands" id="brands">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Associated Brands</h2>
+                <p class="section-subtitle">We partner with top-tier technology and electrical manufacturers to deliver
+                    dependable hardware.</p>
+            </div>
+            <div class="brands-slider reveal">
+                <div class="brand-logo-card">Whitelion</div>
+                <div class="brand-logo-card">Legrand</div>
+                <div class="brand-logo-card">GM</div>
+                <div class="brand-logo-card">Havells</div>
+                <div class="brand-logo-card">Philips</div>
+                <div class="brand-logo-card">Wipro</div>
+                <div class="brand-logo-card">Orient</div>
+                <div class="brand-logo-card">Polycab</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="testimonials section-padding">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Customer Feedback</h2>
+                <p class="section-subtitle">Read reflections from clients who selected Lite N Lux to transform their
+                    architectural layouts.</p>
+            </div>
+            <div class="testi-grid">
+
+                <div class="testi-card reveal">
+                    <div class="testi-stars">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+                            class="fas fa-star"></i><i class="fas fa-star"></i>
+                    </div>
+                    <p>"The smart switch ecosystem integrated smoothly with our home setup. Their design consultants
+                        spent considerable time helping us pick fixtures."</p>
+                    <div class="testi-user">
+                        <div class="testi-avatar">R</div>
+                        <div class="testi-details">
+                            <h4>Rahul Patel</h4>
+                            <span>Villa Owner</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="testi-card reveal">
+                    <div class="testi-stars">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+                            class="fas fa-star"></i><i class="fas fa-star"></i>
+                    </div>
+                    <p>"Their range of designer chandeliers is spectacular. The physical showroom provided an authentic
+                        perspective of the light dispersal patterns."</p>
+                    <div class="testi-user">
+                        <div class="testi-avatar">M</div>
+                        <div class="testi-details">
+                            <h4>Meera Shah</h4>
+                            <span>Interior Architect</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="testi-card reveal">
+                    <div class="testi-stars">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+                            class="fas fa-star"></i><i class="fas fa-star"></i>
+                    </div>
+                    <p>"Highly professional execution of automated home profiles. Their technical crew understood the
+                        lighting loads and wired everything clean."</p>
+                    <div class="testi-user">
+                        <div class="testi-avatar">A</div>
+                        <div class="testi-details">
+                            <h4>Aniket Sharma</h4>
+                            <span>Commercial Office Manager</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="contact section-padding" id="contact">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Get a Quotation</h2>
+                <p class="section-subtitle">Send your product requirements below. You must be signed in to submit a
+                    direct quotation request.</p>
+            </div>
+
+            <div class="contact-grid">
+
+                <!-- Info block -->
+                <div class="contact-info-panel reveal">
+                    <div>
+                        <h3>Lite N Lux</h3>
+                        <ul class="contact-details-list">
+                            <li>
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span id="cms-contact-address">Lite N Lux Showroom, Near Corporate Hub, Design Galleria
+                                    Street, India</span>
+                            </li>
+                            <li>
+                                <i class="fas fa-phone-alt"></i>
+                                <a href="tel:+919999999999" id="cms-contact-phone">+91 99999 99999</a>
+                            </li>
+                            <li>
+                                <i class="fab fa-whatsapp"></i>
+                                <a href="https://wa.me/919999999999" class="dynamic-whatsapp-trigger"
+                                    target="_blank">Chat on WhatsApp</a>
+                            </li>
+                            <li>
+                                <i class="fas fa-envelope"></i>
+                                <a href="mailto:info@litenlux.com" id="cms-contact-email">info@litenlux.com</a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="hours-box">
+                        <h4>Business Hours</h4>
+                        <p id="cms-contact-hours">Monday - Saturday: 10:00 AM - 8:00 PM<br>Sunday: Closed</p>
+                    </div>
+                </div>
+
+                <!-- Live Quotation Submission Form -->
+                <form class="contact-form reveal" id="quote-form">
+                    <input type="text" id="quote-name" placeholder="Full Name" required>
+                    <input type="email" id="quote-email" placeholder="Email Address" required readonly>
+                    <input type="text" id="quote-items"
+                        placeholder="Product Code / Type (e.g., Chandeliers, Smart Switches)" required>
+                    <textarea id="quote-message" rows="5"
+                        placeholder="Your specific design requirements or quantity needed..." required></textarea>
+                    <button type="submit">Submit Quotation Request</button>
+                </form>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Administrative Portal Section (CMS Tab Controls) -->
+    <section class="admin-portal section-padding" id="admin" style="display: none;">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Administrative Dashboard</h2>
+                <p class="section-subtitle">Secure access terminal to control real-time bookings, showcase products, and
+                    static page text.</p>
+            </div>
+
+            <div class="admin-dashboard-wrapper">
+
+                <!-- Admin Dashboard Sub Navigation -->
+                <div class="admin-tab-nav">
+                    <button class="admin-sub-tab-btn active" onclick="switchAdminTab('leads-tab')">Leads &
+                        Bookings</button>
+                    <button class="admin-sub-tab-btn" onclick="switchAdminTab('products-tab')">Manage Products</button>
+                    <button class="admin-sub-tab-btn" onclick="switchAdminTab('content-tab')">Website Text &
+                        Details</button>
+                </div>
+
+                <!-- SUB TAB 1: BOOKINGS & LEADS -->
+                <div class="admin-tab-content active" id="leads-tab">
+                    <div class="admin-grid-top">
+                        <div>
+                            <h3 style="color: var(--secondary-teal); margin-bottom: 20px; font-weight: 600;">Active
+                                Client Bookings</h3>
+                            <div class="table-responsive">
+                                <table class="admin-leads-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Email</th>
+                                            <th>Items</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-leads-tbody">
+                                        <tr>
+                                            <td colspan="5" style="text-align: center; padding: 20px;">Loading
+                                                bookings...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Add Manual Lead Form -->
+                        <div class="admin-panel-form">
+                            <h4>Add Showroom Lead</h4>
+                            <form id="admin-add-lead-form">
+                                <input type="text" id="admin-lead-name" placeholder="Client Name" required>
+                                <input type="email" id="admin-lead-email" placeholder="Client Email" required>
+                                <input type="text" id="admin-lead-items" placeholder="Products interested in" required>
+                                <textarea id="admin-lead-message" rows="4" placeholder="General discussion notes..."
+                                    required></textarea>
+                                <select id="admin-lead-status">
+                                    <option value="Pending">Pending</option>
+                                    <option value="In Progress">In Progress</option>
+                                    <option value="Completed">Completed</option>
+                                </select>
+                                <button type="submit">Save Booking</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB TAB 2: PRODUCTS MANAGER (Add, Edit, Delete with File Upload) -->
+                <div class="admin-tab-content" id="products-tab">
+                    <div class="admin-grid-top">
+                        <!-- Product List View -->
+                        <div>
+                            <h3 style="color: var(--secondary-teal); margin-bottom: 20px; font-weight: 600;">Showroom
+                                Products List</h3>
+                            <div class="table-responsive">
+                                <table class="admin-leads-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Image</th>
+                                            <th>Title</th>
+                                            <th>Description</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-products-tbody">
+                                        <!-- Dynamic database product list -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Product Form (Used for adding and editing) -->
+                        <div class="admin-panel-form">
+                            <h4 id="product-form-title">Add New Product</h4>
+                            <form id="admin-product-form">
+                                <input type="hidden" id="admin-prod-id"> <!-- Empty if adding, filled if editing -->
+                                <input type="text" id="admin-prod-title"
+                                    placeholder="Product Title (e.g. Smart Switches)" required>
+
+                                <p
+                                    style="font-weight: 600; color: var(--secondary-teal); font-size: 13px; margin-bottom: 5px;">
+                                    Upload Product Photo</p>
+                                <input type="file" id="admin-prod-file" accept="image/*">
+                                <p
+                                    style="font-size: 11px; color: var(--text-muted); text-align: center; margin-bottom: 10px;">
+                                    - OR -</p>
+                                <input type="text" id="admin-prod-img" placeholder="External Image URL (Optional)">
+
+                                <textarea id="admin-prod-desc" rows="4"
+                                    placeholder="Brief details about build material or color..." required></textarea>
+                                <button type="submit" id="admin-prod-submit-btn">Publish Showcase Item</button>
+                                <button type="button" id="admin-prod-cancel-btn"
+                                    style="margin-top:10px; background: #64748B; display:none;"
+                                    onclick="cancelProductEdit()">Cancel Edit</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB TAB 3: CONTENT CMS (Dynamic Website Lines/Words/Info) -->
+                <div class="admin-tab-content" id="content-tab">
+                    <div class="admin-grid-top">
+                        <div class="admin-panel-form">
+                            <h4>Manage Website Text & Info</h4>
+                            <form id="admin-content-form">
+                                <p style="font-weight: 600; color: var(--secondary-teal); margin-bottom: 5px;">Hero Main
+                                    Headline</p>
+                                <input type="text" id="form-hero-title" required>
+
+                                <p style="font-weight: 600; color: var(--secondary-teal); margin-bottom: 5px;">Hero
+                                    Subtitle Line</p>
+                                <input type="text" id="form-hero-subtitle" required>
+
+                                <p style="font-weight: 600; color: var(--secondary-teal); margin-bottom: 5px;">About Us
+                                    Title</p>
+                                <input type="text" id="form-about-title" required>
+
+                                <p style="font-weight: 600; color: var(--secondary-teal); margin-bottom: 5px;">About Us
+                                    Description Paragraph</p>
+                                <textarea id="form-about-text" rows="5" required></textarea>
+
+                                <p style="font-weight: 600; color: var(--secondary-teal); margin-bottom: 5px;">WhatsApp
+                                    Business Number</p>
+                                <input type="text" id="form-whatsapp" required>
+
+                                <p style="font-weight: 600; color: var(--secondary-teal); margin-bottom: 5px;">Showroom
+                                    Address</p>
+                                <input type="text" id="form-address" required>
+
+                                <p style="font-weight: 600; color: var(--secondary-teal); margin-bottom: 5px;">Office
+                                    Phone</p>
+                                <input type="text" id="form-phone" required>
+
+                                <p style="font-weight: 600; color: var(--secondary-teal); margin-bottom: 5px;">Office
+                                    Email</p>
+                                <input type="email" id="form-email" required>
+
+                                <p style="font-weight: 600; color: var(--secondary-teal); margin-bottom: 5px;">Business
+                                    Timing Hours</p>
+                                <textarea id="form-hours" rows="2" required></textarea>
+
+                                <button type="submit">Update Website Content</button>
+                            </form>
+                        </div>
+
+                        <div>
+                            <!-- Dynamic Site Logo Manager -->
+                            <div class="admin-panel-form">
+                                <h4>Manage Showroom Logo (લોગો બદલો)</h4>
+                                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 15px;">
+                                    તમારા ફોન અથવા કોમ્પ્યુટરમાંથી લોગો ઈમેજ અપલોડ કરો. જો તમે લોગો અપલોડ કરશો તો લખાણ
+                                    વાળો લોગો આપમેળે ગાયબ થઈ જશે.
+                                </p>
+                                <form id="admin-logo-form">
+                                    <p
+                                        style="font-weight: 600; color: var(--secondary-teal); font-size: 13px; margin-bottom: 5px;">
+                                        Select Logo Image (લોગો ફોટો પસંદ કરો)
+                                    </p>
+                                    <input type="file" id="admin-logo-file" accept="image/*">
+                                    <button type="submit" id="admin-logo-submit-btn">Upload Logo</button>
+                                    <button type="button" id="admin-logo-delete-btn" onclick="deleteLogo()"
+                                        style="margin-top:10px; background: #EF4444;">Delete Custom Logo (લોગો કાઢી
+                                        નાખો)</button>
+                                </form>
+                                <p id="admin-logo-status"
+                                    style="font-size: 12px; color: var(--secondary-teal); font-weight: 600; margin-top: 15px; text-align: center;">
+                                </p>
+                            </div>
+
+                            <!-- Dedicated Catalog PDF manager -->
+                            <div class="admin-panel-form">
+                                <h4>Update PDF Catalog</h4>
+                                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 15px;">તમારી ગેલેરી
+                                    કે
+                                    ડ્રાઇવમાંથી નવી PDF સિલેક્ટ કરીને અપલોડ કરો. આ ઓટોમેટીક કસ્ટમર સાઇડ બટન સાથે લીંક થઈ
+                                    જશે.</p>
+
+                                <form id="admin-catalog-form">
+                                    <p
+                                        style="font-weight: 600; color: var(--secondary-teal); font-size: 13px; margin-bottom: 5px;">
+                                        Select PDF File</p>
+                                    <input type="file" id="admin-catalog-file" accept="application/pdf" required>
+                                    <button type="submit" id="admin-catalog-submit-btn">Upload & Link Catalog</button>
+                                </form>
+                                <p id="admin-catalog-status"
+                                    style="font-size: 12px; color: var(--secondary-teal); font-weight: 600; margin-top: 15px; text-align: center;">
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Auth Modal System -->
+    <div class="modal-overlay" id="auth-modal-overlay">
+        <div class="auth-modal">
+            <button class="modal-close-btn" id="modal-close-btn">&times;</button>
+            <div class="auth-tabs">
+                <button class="auth-tab-btn active" id="tab-login-btn">Login</button>
+                <button class="auth-tab-btn" id="tab-signup-btn">Register</button>
+            </div>
+            <!-- Login Form -->
+            <form id="login-form">
+                <div class="auth-form-group">
+                    <label for="login-email">Email Address</label>
+                    <input type="email" id="login-email" required>
+                </div>
+                <div class="auth-form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" required>
+                </div>
+                <button type="submit" class="btn-auth-submit">Login</button>
+            </form>
+            <!-- Register Form -->
+            <form id="signup-form" style="display: none;">
+                <div class="auth-form-group">
+                    <label for="signup-name">Full Name</label>
+                    <input type="text" id="signup-name" required>
+                </div>
+                <div class="auth-form-group">
+                    <label for="signup-email">Email Address</label>
+                    <input type="email" id="signup-email" required>
+                </div>
+                <div class="auth-form-group">
+                    <label for="signup-password">Password</label>
+                    <input type="password" id="signup-password" required>
+                </div>
+                <button type="submit" class="btn-auth-submit">Sign Up</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-about">
+                    <h3>Lite N Lux</h3>
+                    <p>Providing luxury, premium-grade electrical architectures and bespoke interior lighting fixtures
+                        to transform modern spaces.</p>
+                    <div class="footer-socials">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-pinterest-p"></i></a>
+                        <a href="https://wa.me/919999999999" class="dynamic-whatsapp-trigger" target="_blank"><i
+                                class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#about">About Us</a></li>
+                        <li><a href="#products">Luxury Products</a></li>
+                        <li><a href="#gallery">Visual Gallery</a></li>
+                        <li><a href="#contact">Contact/Location</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>Products</h4>
+                    <ul>
+                        <li><a href="#products">Smart Switches</a></li>
+                        <li><a href="#products">LED Downlights</a></li>
+                        <li><a href="#products">Premium Chandeliers</a></li>
+                        <li><a href="#products">Pendant Elements</a></li>
+                        <li><a href="#products">Home Automation</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright-bar">
+                <p>&copy; 2026 Lite N Lux. Catalog & Showroom. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating Buttons -->
+    <a href="https://wa.me/919999999999" id="floating-whatsapp-link" class="floating-whatsapp" target="_blank">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+    <div class="scroll-top" id="scroll-to-top">
+        <i class="fas fa-chevron-up"></i>
+    </div>
+
+    <!-- Script Logic (Dynamic CMS Implementation with Storage) -->
+    <script>
+        // 1. Initialize Firebase Config
+        const firebaseConfig = {
+            apiKey: "AIzaSyBVkbZ-dU8d2YQTFFcjqQ5JoJJG6F7mrko",
+            authDomain: "lite-n-lux.firebaseapp.com",
+            projectId: "lite-n-lux",
+            storageBucket: "lite-n-lux.firebasestorage.app",
+            messagingSenderId: "223398654695",
+            appId: "1:223398654695:web:c430a9dd85f98a64bda842"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        const storage = firebase.storage(); // Firebase Storage Reference initialized
+
+        const ADMIN_EMAIL = "abhibuha2812@gmail.com";
+
+        // Global Variables to Store State
+        let currentSettings = {};
+
+        // DOM Elements
+        const authNavBtn = document.getElementById('auth-nav-btn');
+        const authModalOverlay = document.getElementById('auth-modal-overlay');
+        const modalCloseBtn = document.getElementById('modal-close-btn');
+        const tabLoginBtn = document.getElementById('tab-login-btn');
+        const tabSignupBtn = document.getElementById('tab-signup-btn');
+        const loginForm = document.getElementById('login-form');
+        const signupForm = document.getElementById('signup-form');
+
+        const quoteForm = document.getElementById('quote-form');
+        const quoteEmailInput = document.getElementById('quote-email');
+
+        const adminPortalSection = document.getElementById('admin');
+        const adminNavItem = document.getElementById('admin-nav-item');
+
+        const productsDynamicContainer = document.getElementById('products-dynamic-container');
+
+        // Toggle Auth Modal
+        function openAuthModal() { authModalOverlay.classList.add('active'); }
+        function closeAuthModal() { authModalOverlay.classList.remove('active'); }
+
+        authNavBtn.addEventListener('click', () => {
+            if (auth.currentUser) {
+                auth.signOut().then(() => { alert('Logged out successfully.'); });
+            } else {
+                openAuthModal();
+            }
+        });
+
+        modalCloseBtn.addEventListener('click', closeAuthModal);
+        authModalOverlay.addEventListener('click', (e) => { if (e.target === authModalOverlay) closeAuthModal(); });
+
+        tabLoginBtn.addEventListener('click', () => {
+            tabLoginBtn.classList.add('active'); tabSignupBtn.classList.remove('active');
+            loginForm.style.display = 'block'; signupForm.style.display = 'none';
+        });
+
+        tabSignupBtn.addEventListener('click', () => {
+            tabSignupBtn.classList.add('active'); tabLoginBtn.classList.remove('active');
+            signupForm.style.display = 'block'; loginForm.style.display = 'none';
+        });
+
+        // Sign Up Execution
+        signupForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('signup-name').value;
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+
+            auth.createUserWithEmailAndPassword(email, password)
+                .then((userCredential) => {
+                    const user = userCredential.user;
+                    return db.collection("users").doc(user.uid).set({
+                        name: name, email: email, createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                })
+                .then(() => { alert('Account created!'); closeAuthModal(); })
+                .catch(err => alert(err.message));
+        });
+
+        // Login Execution
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            auth.signInWithEmailAndPassword(email, password)
+                .then(() => { closeAuthModal(); })
+                .catch(err => alert(err.message));
+        });
+
+        // 2. LOAD DYNAMIC WEBSITE CMS SETTINGS
+        function loadWebsiteSettings() {
+            db.collection("settings").doc("homepage").onSnapshot((doc) => {
+                if (doc.exists) {
+                    currentSettings = doc.data();
+                    applyCmsSettings();
+                } else {
+                    // Populate default configurations if settings doesn't exist
+                    const defaults = {
+                        heroTitle: "Innovative Lighting To<br><span>Light Up Your World</span>",
+                        heroSubtitle: "Luxury Lighting • Smart Switches • Home Automation • Modern Interior Solutions",
+                        aboutTitle: "About Lite N Lux",
+                        aboutText: "Lite N Lux is a premium lighting showroom offering luxury lighting, smart switches, home automation systems, decorative lights, modular switches, and modern interior solutions. We provide high-quality architectural products designed to transform contemporary living spaces.",
+                        whatsappNumber: "919999999999",
+                        address: "Lite N Lux Showroom, Near Corporate Hub, Design Galleria Street, India",
+                        phone: "+91 99999 99999",
+                        email: "info@litenlux.com",
+                        hours: "Monday - Saturday: 10:00 AM - 8:00 PM\nSunday: Closed",
+                        catalogPdfUrl: "", // Default blank state
+                        logoUrl: "" // Default empty logo url
+                    };
+                    db.collection("settings").doc("homepage").set(defaults);
+                }
+            });
+        }
+
+        function applyCmsSettings() {
+            // Apply Content Settings directly on Home view elements
+            document.getElementById('cms-hero-title').innerHTML = currentSettings.heroTitle;
+            document.getElementById('cms-hero-subtitle').innerText = currentSettings.heroSubtitle;
+            document.getElementById('cms-about-title').innerText = currentSettings.aboutTitle;
+            document.getElementById('cms-about-text').innerText = currentSettings.aboutText;
+            document.getElementById('cms-contact-address').innerText = currentSettings.address;
+            document.getElementById('cms-contact-phone').innerText = currentSettings.phone;
+            document.getElementById('cms-contact-phone').href = "tel:" + currentSettings.phone.replace(/\s+/g, '');
+            document.getElementById('cms-contact-email').innerText = currentSettings.email;
+            document.getElementById('cms-contact-email').href = "mailto:" + currentSettings.email;
+            document.getElementById('cms-contact-hours').innerHTML = currentSettings.hours.replace(/\n/g, "<br>");
+
+            // Dynamic setup for Custom Image Logo or Text Fallback
+            const logoImg = document.getElementById('site-logo-img');
+            const logoText = document.getElementById('site-logo-text');
+            if (currentSettings.logoUrl) {
+                logoImg.src = currentSettings.logoUrl;
+                logoImg.style.display = "block";
+                logoText.style.display = "none";
+            } else {
+                logoImg.src = "";
+                logoImg.style.display = "none";
+                logoText.style.display = "block";
+            }
+
+            // Dynamic setup for PDF Catalog link on public interface
+            const customerCatalogBtn = document.getElementById('customer-catalog-btn');
+            if (currentSettings.catalogPdfUrl) {
+                customerCatalogBtn.href = currentSettings.catalogPdfUrl;
+                customerCatalogBtn.style.display = "inline-block";
+            } else {
+                customerCatalogBtn.style.display = "none";
+            }
+
+            // Apply WhatsApp coordinates dynamically
+            const waUrl = "https://wa.me/" + currentSettings.whatsappNumber;
+            document.getElementById('nav-whatsapp-link').href = waUrl;
+            document.getElementById('floating-whatsapp-link').href = waUrl;
+            document.querySelectorAll('.dynamic-whatsapp-trigger').forEach(el => el.href = waUrl);
+
+            // Populate settings parameters inside CMS admin forms
+            document.getElementById('form-hero-title').value = currentSettings.heroTitle;
+            document.getElementById('form-hero-subtitle').value = currentSettings.heroSubtitle;
+            document.getElementById('form-about-title').value = currentSettings.aboutTitle;
+            document.getElementById('form-about-text').value = currentSettings.aboutText;
+            document.getElementById('form-whatsapp').value = currentSettings.whatsappNumber;
+            document.getElementById('form-address').value = currentSettings.address;
+            document.getElementById('form-phone').value = currentSettings.phone;
+            document.getElementById('form-email').value = currentSettings.email;
+            document.getElementById('form-hours').value = currentSettings.hours;
+        }
+
+        // Save CMS updates
+        document.getElementById('admin-content-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            db.collection("settings").doc("homepage").update({
+                heroTitle: document.getElementById('form-hero-title').value,
+                heroSubtitle: document.getElementById('form-hero-subtitle').value,
+                aboutTitle: document.getElementById('form-about-title').value,
+                aboutText: document.getElementById('form-about-text').value,
+                whatsappNumber: document.getElementById('form-whatsapp').value,
+                address: document.getElementById('form-address').value,
+                phone: document.getElementById('form-phone').value,
+                email: document.getElementById('form-email').value,
+                hours: document.getElementById('form-hours').value
+            }).then(() => {
+                alert('Website text updated successfully!');
+            }).catch(err => alert(err.message));
+        });
+
+        // 3. LOAD DYNAMIC SHOWCASE PRODUCTS
+        function loadShowcaseProducts() {
+            db.collection("products").orderBy("timestamp", "desc").onSnapshot((snapshot) => {
+                productsDynamicContainer.innerHTML = '';
+                const adminProductsTbody = document.getElementById('admin-products-tbody');
+                if (adminProductsTbody) adminProductsTbody.innerHTML = '';
+
+                if (snapshot.empty) {
+                    productsDynamicContainer.innerHTML = '<p style="text-align: center; grid-column: 1/-1; color: var(--text-muted);">No products found. Add products from the admin panel.</p>';
+                    return;
+                }
+
+                snapshot.forEach((doc) => {
+                    const product = doc.data();
+                    const prodId = doc.id;
+
+                    // Render for Public Interface
+                    const card = document.createElement('div');
+                    card.className = "product-card";
+                    card.innerHTML = `
+                        <div class="product-img-wrapper">
+                            <img src="${product.imageUrl}" alt="${product.title}">
+                        </div>
+                        <div class="product-details">
+                            <h3 class="product-title">${product.title}</h3>
+                            <p class="product-desc">${product.description}</p>
+                            <button class="btn-buy" onclick="handleInquiry('${product.title}')">Inquire / Buy Now</button>
+                        </div>
+                    `;
+                    productsDynamicContainer.appendChild(card);
+
+                    // Render inside Admin Product Dashboard Table
+                    if (adminProductsTbody) {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td><img src="${product.imageUrl}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;"></td>
+                            <td><strong>${product.title}</strong></td>
+                            <td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${product.description}</td>
+                            <td>
+                                <button class="admin-action-btn status" onclick="editProduct('${prodId}', '${product.title}', '${product.imageUrl}', \`${product.description.replace(/`/g, '\\`').replace(/'/g, "\\'")}\`)" title="Edit"><i class="fas fa-edit"></i></button>
+                                <button class="admin-action-btn delete" onclick="deleteProduct('${prodId}')" title="Delete"><i class="fas fa-trash-alt"></i></button>
+                            </td>
+                        `;
+                        adminProductsTbody.appendChild(tr);
+                    }
+                });
+            });
+        }
+
+        // Add/Update Showcase Product with Phone/Gallery Upload
+        document.getElementById('admin-product-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const submitBtn = document.getElementById('admin-prod-submit-btn');
+            const prodId = document.getElementById('admin-prod-id').value;
+            const title = document.getElementById('admin-prod-title').value;
+            const fileInput = document.getElementById('admin-prod-file');
+            const textUrlInput = document.getElementById('admin-prod-img').value;
+            const description = document.getElementById('admin-prod-desc').value;
+
+            // Change button text to signify upload activity
+            submitBtn.disabled = true;
+            submitBtn.innerText = "Processing & Uploading Image...";
+
+            // Determine if uploading raw file or using external URL link
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                const storageRef = storage.ref('products/' + Date.now() + '_' + file.name);
+
+                // Upload file to Firebase Storage
+                storageRef.put(file).then((snapshot) => {
+                    return snapshot.ref.getDownloadURL();
+                }).then((downloadURL) => {
+                    saveProductRecord(prodId, title, downloadURL, description);
+                }).catch((err) => {
+                    alert('Image Upload Failed: ' + err.message);
+                    resetSubmitButton();
+                });
+            } else if (textUrlInput) {
+                // Save directly using external text URL
+                saveProductRecord(prodId, title, textUrlInput, description);
+            } else {
+                alert('Please upload an image file or provide an external image URL.');
+                resetSubmitButton();
+            }
+        });
+
+        // Helper function to save product metadata in Firestore
+        function saveProductRecord(id, title, imgUrl, description) {
+            const submitBtn = document.getElementById('admin-prod-submit-btn');
+
+            if (id) {
+                // Update Existing Document
+                db.collection("products").doc(id).update({
+                    title: title, imageUrl: imgUrl, description: description
+                }).then(() => {
+                    alert('Product updated successfully!');
+                    cancelProductEdit();
+                }).catch(err => alert(err.message))
+                    .finally(() => resetSubmitButton());
+            } else {
+                // Add New Document
+                db.collection("products").add({
+                    title: title, imageUrl: imgUrl, description: description, timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                }).then(() => {
+                    alert('Product published successfully!');
+                    document.getElementById('admin-product-form').reset();
+                }).catch(err => alert(err.message))
+                    .finally(() => resetSubmitButton());
+            }
+        }
+
+        function resetSubmitButton() {
+            const submitBtn = document.getElementById('admin-prod-submit-btn');
+            submitBtn.disabled = false;
+            submitBtn.innerText = document.getElementById('admin-prod-id').value ? "Update Product" : "Publish Showcase Item";
+        }
+
+        window.editProduct = function (id, title, img, desc) {
+            document.getElementById('admin-prod-id').value = id;
+            document.getElementById('admin-prod-title').value = title;
+            document.getElementById('admin-prod-img').value = img;
+            document.getElementById('admin-prod-desc').value = desc;
+
+            document.getElementById('product-form-title').innerText = "Edit Product";
+            document.getElementById('admin-prod-submit-btn').innerText = "Update Product";
+            document.getElementById('admin-prod-cancel-btn').style.display = "block";
+        };
+
+        window.cancelProductEdit = function () {
+            document.getElementById('admin-prod-id').value = "";
+            document.getElementById('admin-product-form').reset();
+            document.getElementById('product-form-title').innerText = "Add New Product";
+            document.getElementById('admin-prod-submit-btn').innerText = "Publish Showcase Item";
+            document.getElementById('admin-prod-cancel-btn').style.display = "none";
+        };
+
+        window.deleteProduct = function (id) {
+            if (confirm("Are you sure you want to delete this product?")) {
+                db.collection("products").doc(id).delete()
+                    .then(() => alert('Product removed.'))
+                    .catch(err => alert(err.message));
+            }
+        };
+
+        // 4. ADMIN PDF CATALOG FILE UPLOADER LOGIC
+        document.getElementById('admin-catalog-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const pdfFileInput = document.getElementById('admin-catalog-file');
+            const submitBtn = document.getElementById('admin-catalog-submit-btn');
+            const statusText = document.getElementById('admin-catalog-status');
+
+            if (pdfFileInput.files.length === 0) {
+                alert('Please select a PDF file first.');
+                return;
+            }
+
+            const file = pdfFileInput.files[0];
+            const storageRef = storage.ref('catalog/lite_n_lux_catalog.pdf');
+
+            submitBtn.disabled = true;
+            submitBtn.innerText = "Uploading Catalog PDF...";
+            statusText.innerText = "Uploading... Please do not close the window.";
+
+            // Upload PDF file to Firebase Storage
+            storageRef.put(file).then((snapshot) => {
+                return snapshot.ref.getDownloadURL();
+            }).then((downloadURL) => {
+                // Link PDF Download URL to home settings inside Firestore
+                return db.collection("settings").doc("homepage").update({
+                    catalogPdfUrl: downloadURL
+                });
+            }).then(() => {
+                statusText.innerText = "Catalog updated and linked successfully!";
+                alert('Catalog PDF successfully updated on customer interface.');
+                document.getElementById('admin-catalog-form').reset();
+            }).catch((err) => {
+                statusText.innerText = "Upload failed. Please try again.";
+                alert('Catalog Upload Error: ' + err.message);
+            }).finally(() => {
+                submitBtn.disabled = false;
+                submitBtn.innerText = "Upload & Link Catalog";
+            });
+        });
+
+        // 5. ADMIN LOGO FILE UPLOADER LOGIC
+        document.getElementById('admin-logo-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fileInput = document.getElementById('admin-logo-file');
+            const submitBtn = document.getElementById('admin-logo-submit-btn');
+            const statusText = document.getElementById('admin-logo-status');
+
+            if (fileInput.files.length === 0) {
+                alert('Please select a logo image first.');
+                return;
+            }
+
+            const file = fileInput.files[0];
+            const storageRef = storage.ref('logo/site_logo_' + Date.now() + '_' + file.name);
+
+            submitBtn.disabled = true;
+            submitBtn.innerText = "Uploading Logo...";
+            statusText.innerText = "Uploading logo, please wait...";
+
+            storageRef.put(file).then((snapshot) => {
+                return snapshot.ref.getDownloadURL();
+            }).then((downloadURL) => {
+                // Save logoUrl to settings inside Firestore
+                return db.collection("settings").doc("homepage").update({
+                    logoUrl: downloadURL
+                });
+            }).then(() => {
+                statusText.innerText = "Logo updated successfully!";
+                alert('Logo successfully updated on your website.');
+                document.getElementById('admin-logo-form').reset();
+            }).catch((err) => {
+                statusText.innerText = "Logo upload failed. Try again.";
+                alert('Logo Upload Error: ' + err.message);
+            }).finally(() => {
+                submitBtn.disabled = false;
+                submitBtn.innerText = "Upload Logo";
+            });
+        });
+
+        // ADMIN LOGO DELETE LOGIC
+        window.deleteLogo = function () {
+            if (confirm("Are you sure you want to delete the custom logo? This will restore the text name logo.")) {
+                const statusText = document.getElementById('admin-logo-status');
+                statusText.innerText = "Deleting custom logo...";
+
+                db.collection("settings").doc("homepage").update({
+                    logoUrl: ""
+                }).then(() => {
+                    statusText.innerText = "Custom logo deleted. Text fallback restored.";
+                    alert('Custom logo deleted. Text logo is now active.');
+                }).catch((err) => {
+                    statusText.innerText = "Failed to delete logo.";
+                    alert('Error: ' + err.message);
+                });
+            }
+        };
+
+        // 6. USER AUTHENTICATION STATE TRACKER
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                authNavBtn.innerText = 'Logout';
+                quoteEmailInput.value = user.email;
+
+                if (user.email === ADMIN_EMAIL) {
+                    adminNavItem.style.display = 'block';
+                    adminPortalSection.style.display = 'block';
+                    loadAdminData();
+                } else {
+                    adminNavItem.style.display = 'none'; adminPortalSection.style.display = 'none';
+                }
+            } else {
+                authNavBtn.innerText = 'Login / Register';
+                quoteEmailInput.value = '';
+                adminNavItem.style.display = 'none'; adminPortalSection.style.display = 'none';
+            }
+        });
+
+        // Load Bookings Table in Admin Panel
+        let unsubscribeAdminLeads = null;
+        function loadAdminData() {
+            if (unsubscribeAdminLeads) unsubscribeAdminLeads();
+            const adminLeadsTbody = document.getElementById('admin-leads-tbody');
+
+            unsubscribeAdminLeads = db.collection("quotations").orderBy("timestamp", "desc").onSnapshot((snapshot) => {
+                adminLeadsTbody.innerHTML = '';
+                if (snapshot.empty) {
+                    adminLeadsTbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 20px;">No bookings found.</td></tr>';
+                    return;
+                }
+
+                snapshot.forEach((doc) => {
+                    const lead = doc.data();
+                    const leadId = doc.id;
+                    let statusClass = 'status-pending';
+                    if (lead.status === 'In Progress') statusClass = 'status-progress';
+                    if (lead.status === 'Completed') statusClass = 'status-completed';
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${lead.name}</strong></td>
+                        <td>${lead.email}</td>
+                        <td>${lead.items}</td>
+                        <td><span class="status-badge ${statusClass}">${lead.status || 'Pending'}</span></td>
+                        <td>
+                            <button class="admin-action-btn status" onclick="toggleLeadStatus('${leadId}', '${lead.status}')"><i class="fas fa-sync-alt"></i></button>
+                            <button class="admin-action-btn delete" onclick="deleteLead('${leadId}')"><i class="fas fa-trash-alt"></i></button>
+                        </td>
+                    `;
+                    adminLeadsTbody.appendChild(tr);
+                });
+            });
+        }
+
+        window.toggleLeadStatus = function (docId, currentStatus) {
+            let nextStatus = 'Pending';
+            if (currentStatus === 'Pending' || !currentStatus) nextStatus = 'In Progress';
+            else if (currentStatus === 'In Progress') nextStatus = 'Completed';
+
+            db.collection("quotations").doc(docId).update({ status: nextStatus });
+        };
+
+        window.deleteLead = function (docId) {
+            if (confirm("Delete this record?")) db.collection("quotations").doc(docId).delete();
+        };
+
+        // Manual Lead Addition by Admin
+        document.getElementById('admin-add-lead-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            db.collection("quotations").add({
+                name: document.getElementById('admin-lead-name').value,
+                email: document.getElementById('admin-lead-email').value,
+                items: document.getElementById('admin-lead-items').value,
+                message: document.getElementById('admin-lead-message').value,
+                status: document.getElementById('admin-lead-status').value,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(() => {
+                alert('Manual lead stored.');
+                document.getElementById('admin-add-lead-form').reset();
+            }).catch(err => alert(err.message));
+        });
+
+        // 7. PUBLIC INQUIRY FORM ACTIONS
+        function handleInquiry(productInfo) {
+            if (!auth.currentUser) {
+                alert('Please login to request a quotation.');
+                openAuthModal();
+                return;
+            }
+            document.getElementById('quote-items').value = productInfo;
+            window.location.href = "#contact";
+        }
+
+        quoteForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!auth.currentUser) { alert('Login required.'); openAuthModal(); return; }
+
+            db.collection("quotations").add({
+                uid: auth.currentUser.uid,
+                name: document.getElementById('quote-name').value,
+                email: quoteEmailInput.value,
+                items: document.getElementById('quote-items').value,
+                message: document.getElementById('quote-message').value,
+                status: 'Pending',
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(() => {
+                alert('Inquiry sent! We will reach out to you.');
+                quoteForm.reset();
+                quoteEmailInput.value = auth.currentUser.email;
+            }).catch(err => alert(err.message));
+        });
+
+        // Admin Sub-Tab Switcher
+        window.switchAdminTab = function (tabId) {
+            document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.admin-sub-tab-btn').forEach(el => el.classList.remove('active'));
+
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        };
+
+        // Initialize Core Dynamic Actions
+        loadWebsiteSettings();
+        loadShowcaseProducts();
+
+        // Traditional UI Navigation control setup
+        const hamburgerBtn = document.getElementById('hamburger-btn');
+        const navMenu = document.getElementById('nav-menu');
+
+        hamburgerBtn.addEventListener('click', () => {
+            navMenu.classList.toggle('active');
+            const icon = hamburgerBtn.querySelector('i');
+            icon.className = navMenu.classList.contains('active') ? 'fas fa-times' : 'fas fa-bars';
+        });
+
+        document.querySelectorAll('#nav-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                navMenu.classList.remove('active');
+                hamburgerBtn.querySelector('i').className = 'fas fa-bars';
+            });
+        });
+
+        const header = document.getElementById('header');
+        const scrollTopBtn = document.getElementById('scroll-to-top');
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) header.classList.add('scrolled');
+            else header.classList.remove('scrolled');
+
+            if (window.scrollY > 300) scrollTopBtn.classList.add('show');
+            else scrollTopBtn.classList.remove('show');
+        });
+
+        scrollTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+
+</html>
